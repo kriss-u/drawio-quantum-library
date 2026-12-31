@@ -5,6 +5,7 @@ type: software
 authors:
   - given-names: Krishna
     family-names: Upadhyay
+    orcid: https://orcid.org/0009-0002-6854-3186
 version: 0.1.0
 license: MIT
 repository-code: https://github.com/kriss-u/drawio-quantum-library
