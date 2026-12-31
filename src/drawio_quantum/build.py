@@ -1,6 +1,5 @@
 """Build the library files and the example gallery."""
 
-from itertools import product
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -12,7 +11,7 @@ from drawio_quantum.catalog.templates import circuit_templates
 from drawio_quantum.model import Drawing, Library, Shape
 from drawio_quantum.style import TEXT
 from drawio_quantum.theme import Theme
-from drawio_quantum.typesetting import Typesetting
+from drawio_quantum.typesetting import italicise
 
 PROJECT = Path(__file__).resolve().parents[2]
 PAGE_WIDTH = 1100
@@ -23,25 +22,31 @@ def topic_libraries() -> list[Library]:
     gates = single_qubit_gates() + multi_qubit_gates()
     return [
         Library(name="quantum-gates", title="Gates", shapes=gates),
-        Library(name="quantum-elements", title="Circuit elements", shapes=circuit_elements()),
-        Library(name="quantum-circuits", title="Circuit templates", shapes=circuit_templates()),
-        Library(name="quantum-states", title="States and notation", shapes=state_shapes()),
+        Library(name="quantum-elements", title="Elements", shapes=circuit_elements()),
+        Library(name="quantum-circuits", title="Circuits", shapes=circuit_templates()),
+        Library(name="quantum-states", title="States", shapes=state_shapes()),
         Library(name="quantum-hardware", title="Hardware", shapes=hardware_shapes()),
     ]
 
 
-def themed_libraries(theme: Theme, typesetting: Typesetting = Typesetting.TEXT) -> list[Library]:
+def sidebar_title(topic: str, theme: Theme) -> str:
+    """Return the name shown in draw.io, such as ``Quantum Gates (Color)``."""
+    # The default sidebar cuts names off after about 14 characters.
+    name = f"Quantum {topic}"
+    return name if theme is Theme.PLAIN else f"{name} ({theme.value.title()})"
+
+
+def themed_libraries(theme: Theme) -> list[Library]:
     """Return the topic libraries and the combined one in a given edition."""
-    suffix = theme.value + ("-latex" if typesetting is Typesetting.LATEX else "")
     topics = topic_libraries()
     everything = [shape for library in topics for shape in library.shapes]
-    combined = Library(name="quantum-all", title="Everything", shapes=everything)
+    combined = Library(name="quantum-all", title="Computing", shapes=everything)
     return [
         Library(
-            name=f"{library.name}-{suffix}",
-            title=library.title,
+            name=f"{library.name}-{theme.value}",
+            title=sidebar_title(library.title, theme),
             shapes=[
-                shape.model_copy(update={"drawing": typesetting.apply(theme.apply(shape.drawing))})
+                shape.model_copy(update={"drawing": italicise(theme.apply(shape.drawing))})
                 for shape in library.shapes
             ],
         )
@@ -66,14 +71,12 @@ def gallery_page(shapes: list[Shape]) -> Drawing:
     return page
 
 
-def gallery(theme: Theme, typesetting: Typesetting = Typesetting.TEXT) -> str:
+def gallery(theme: Theme) -> str:
     """Return a draw.io file with one page per topic library."""
     file = ET.Element("mxfile")
-    for library in themed_libraries(theme, typesetting)[:-1]:
-        diagram = ET.SubElement(file, "diagram", {"id": library.name, "name": library.title})
-        diagram.append(
-            gallery_page(library.shapes).to_element(math=typesetting is Typesetting.LATEX)
-        )
+    for topic, library in zip(topic_libraries(), themed_libraries(theme), strict=False):
+        diagram = ET.SubElement(file, "diagram", {"id": library.name, "name": topic.title})
+        diagram.append(gallery_page(library.shapes).to_element())
     ET.indent(file)
     return ET.tostring(file, encoding="unicode") + "\n"
 
@@ -81,12 +84,10 @@ def gallery(theme: Theme, typesetting: Typesetting = Typesetting.TEXT) -> str:
 def outputs() -> dict[Path, str]:
     """Return the content of every generated file, keyed by relative path."""
     files = {}
-    for theme, typesetting in product(Theme, Typesetting):
-        latex = typesetting is Typesetting.LATEX
-        edition = f"{theme.value}-latex" if latex else theme.value
-        for library in themed_libraries(theme, typesetting):
-            files[Path("libraries") / edition / f"{library.name}.xml"] = library.to_xml()
-        files[Path("examples") / f"gallery-{edition}.drawio"] = gallery(theme, typesetting)
+    for theme in Theme:
+        for library in themed_libraries(theme):
+            files[Path("libraries") / theme.value / f"{library.name}.xml"] = library.to_xml()
+        files[Path("examples") / f"gallery-{theme.value}.drawio"] = gallery(theme)
     return files
 
 

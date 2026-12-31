@@ -868,7 +868,7 @@
       </root>
     </mxGraphModel>
   </diagram>
-  <diagram id="quantum-elements-vivid" name="Circuit elements">
+  <diagram id="quantum-elements-vivid" name="Elements">
     <mxGraphModel>
       <root>
         <mxCell id="0" />
@@ -1245,7 +1245,7 @@
       </root>
     </mxGraphModel>
   </diagram>
-  <diagram id="quantum-circuits-vivid" name="Circuit templates">
+  <diagram id="quantum-circuits-vivid" name="Circuits">
     <mxGraphModel>
       <root>
         <mxCell id="0" />
@@ -2279,7 +2279,7 @@
       </root>
     </mxGraphModel>
   </diagram>
-  <diagram id="quantum-states-vivid" name="States and notation">
+  <diagram id="quantum-states-vivid" name="States">
     <mxGraphModel>
       <root>
         <mxCell id="0" />

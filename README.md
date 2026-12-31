@@ -9,15 +9,11 @@
 | **color** | Pastel fills with dark text | [Open in draw.io](https://app.diagrams.net/?splash=0&clibs=Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fkriss-u%2Fdrawio-quantum-library%2Fmain%2Flibraries%2Fcolor%2Fquantum-all-color.xml) |
 | **vivid** | Saturated fills with white text, for slides and posters | [Open in draw.io](https://app.diagrams.net/?splash=0&clibs=Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fkriss-u%2Fdrawio-quantum-library%2Fmain%2Flibraries%2Fvivid%2Fquantum-all-vivid.xml) |
 
-Labels are set in STIX Two, the Times-like typeface used by many journals. Each edition also has
-a `-latex` version, such as `libraries/plain-latex/`, whose labels are LaTeX source that draw.io
-typesets with MathJax. See [LaTeX labels](#latex-labels).
+Labels are set in STIX Two, the Times-like typeface used by many journals.
 
 The links work once this repository is public on GitHub.
 
 ![Circuit templates, plain edition](docs/circuits-plain.png)
-
-![Circuit templates, plain LaTeX edition](docs/circuits-plain-latex.png)
 
 ![Circuit templates, color edition](docs/circuits-color.png)
 
@@ -27,7 +23,8 @@ The links work once this repository is public on GitHub.
    `libraries/plain/quantum-all-plain.xml`, and click **Download raw file**.
 2. In draw.io, choose **File > Open library from > Device...**, then **Choose a file...**, and
    pick the downloaded file.
-3. The shapes appear as a new section in the left sidebar. Drag them onto the canvas.
+3. The shapes appear in the left sidebar under **Quantum Computing**, or a name such as
+   **Quantum Gates** for a single topic. Drag them onto the canvas.
 
 You can also drag the downloaded file from your computer onto the draw.io canvas.
 
@@ -62,15 +59,9 @@ font and labels can all be changed in the Format panel.
 Some symbols, such as CNOT and the meter, are groups. Click once to select the group, then click
 a part to select only that part. **Arrange > Ungroup** separates them for good.
 
-## LaTeX labels
-
-1. Open a library from one of the `-latex` folders.
-2. Turn on **Settings > Mathematical typesetting** (the **Extras** menu in the classic layout).
-   This is a setting of each diagram; until it is on, labels show as source, such as `\(H\)`.
-3. Double-click a label to edit its LaTeX. Inline math goes between `\(` and `\)`.
-
-Math then appears in MathJax's LaTeX-style font and ordinary words stay in STIX Two. The
-`-latex` galleries in `examples/` already have the setting on, so a copy of one is a quick start.
+Subscripts and superscripts are ordinary formatted text. For fractions, matrices and other LaTeX,
+turn on **Settings > Mathematical typesetting** and type the source between `\(` and `\)` in any
+label.
 
 ## Export for a paper
 

@@ -202,9 +202,9 @@ class Drawing(BaseModel):
                 )
             )
 
-    def to_element(self, *, math: bool = False) -> ET.Element:
-        """Return the ``mxGraphModel`` element, optionally with MathJax switched on."""
-        model = ET.Element("mxGraphModel", {"math": "1"} if math else {})
+    def to_element(self) -> ET.Element:
+        """Return the ``mxGraphModel`` element."""
+        model = ET.Element("mxGraphModel")
         root = ET.SubElement(model, "root")
         ET.SubElement(root, "mxCell", {"id": "0"})
         ET.SubElement(root, "mxCell", {"id": ROOT, "parent": "0"})
@@ -232,7 +232,7 @@ class Shape(BaseModel):
 
 
 class Library(BaseModel):
-    """A draw.io custom library file."""
+    """A draw.io custom library file; draw.io shows the title in its sidebar."""
 
     name: str = Field(pattern=r"^[a-z0-9-]+$")
     title: str
@@ -241,6 +241,6 @@ class Library(BaseModel):
     def to_xml(self) -> str:
         """Serialise to the ``mxlibrary`` format, one entry per line."""
         entries = [json.dumps(s.to_entry(), ensure_ascii=False) for s in self.shapes]
-        element = ET.Element("mxlibrary")
+        element = ET.Element("mxlibrary", {"title": self.title})
         element.text = "[\n" + ",\n".join(entries) + "\n]"
         return ET.tostring(element, encoding="unicode") + "\n"
