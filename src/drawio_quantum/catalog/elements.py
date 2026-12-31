@@ -1,0 +1,122 @@
+"""Wires, state labels, measurement and other circuit building blocks."""
+
+from drawio_quantum import stencil
+from drawio_quantum.circuit import (
+    Operation,
+    Symbol,
+    draw_box,
+    draw_cross,
+    draw_dot,
+    draw_meter,
+    draw_plus,
+    operation_shape,
+)
+from drawio_quantum.model import Drawing, Shape, StyleValue
+from drawio_quantum.style import CLASSICAL, DASHED, PITCH, TEXT, Tone, ket, ports
+
+KETS = ["0", "1", "+", "−", "i", "−i", "ψ", "φ"]
+
+
+def _symbol(title: str, draw: object, size: float, **options: object) -> Shape:
+    """Wrap a centred symbol in its own entry."""
+    drawing = Drawing()
+    draw(drawing, size / 2, size / 2, **options)
+    return Shape(title=title, width=size, height=size, drawing=drawing)
+
+
+def _line(
+    title: str, width: float, height: float, style: dict[str, StyleValue] | None = None
+) -> Shape:
+    """Build a straight line entry; zero height or width gives an axis-aligned line."""
+    drawing = Drawing()
+    drawing.edge((0, 0), (width, height), style=style)
+    return Shape(title=title, width=max(width, 10), height=max(height, 10), drawing=drawing)
+
+
+def _text(title: str, label: str, width: float = 40) -> Shape:
+    """Build a text label entry."""
+    drawing = Drawing()
+    style = {**TEXT, "points": ports([0.5])}
+    drawing.vertex(0, 0, width, 30, label, base="text", style=style)
+    return Shape(title=title, width=width, height=30, drawing=drawing)
+
+
+def _stencil(title: str, shape: str, width: float, height: float) -> Shape:
+    """Build an entry from a stroked stencil."""
+    drawing = Drawing()
+    drawing.vertex(0, 0, width, height, style={"shape": shape})
+    return Shape(title=title, width=width, height=height, drawing=drawing)
+
+
+def _register(wires: int) -> Shape:
+    """Build a set of labelled, evenly spaced qubit wires."""
+    drawing = Drawing()
+    for i in range(wires):
+        y = 15 + i * PITCH
+        label = f"q<sub>{i}</sub>"
+        drawing.vertex(0, y - 15, 40, 30, label, base="text", style=TEXT)
+        drawing.edge((40, y), (400, y))
+    height = (wires - 1) * PITCH + 30
+    return Shape(title=f"Register, {wires} qubits", width=400, height=height, drawing=drawing)
+
+
+def _measurement_to_classical() -> Shape:
+    """Build a measurement whose outcome drops to a classical wire."""
+    drawing = Drawing()
+    drawing.edge((0, 20), (30, 20))
+    drawing.edge((0, 80), (100, 80), style=CLASSICAL)
+    drawing.edge((50, 40), (50, 76), style={"endArrow": "block", "endFill": 1, "endSize": 4})
+    draw_meter(drawing, 50, 20)
+    return Shape(title="Measurement to classical bit", width=100, height=90, drawing=drawing)
+
+
+def _highlight() -> Shape:
+    """Build a dashed frame for marking part of a circuit."""
+    drawing = Drawing()
+    style = {
+        **DASHED,
+        "rounded": 1,
+        "arcSize": 4,
+        "fillColor": "none",
+        "strokeColor": "#6c8ebf",
+        "labelPosition": "center",
+        "verticalLabelPosition": "top",
+        "verticalAlign": "bottom",
+        # Lets clicks through to the gates the frame surrounds.
+        "pointerEvents": 0,
+    }
+    drawing.vertex(0, 20, 160, 120, "Subroutine", style=style)
+    return Shape(title="Circuit section frame", width=160, height=140, drawing=drawing)
+
+
+def circuit_elements() -> list[Shape]:
+    """Return the circuit building blocks."""
+    conditional = Operation(
+        name="conditional", label="X", tone=Tone.BLUE, targets=(0,), classical_controls=(1,)
+    )
+    barrier = Operation(name="barrier", symbol=Symbol.BARRIER, targets=(0, 1, 2))
+    return [
+        _line("Qubit wire", 160, 0),
+        _line("Classical wire", 160, 0, CLASSICAL),
+        _line("Vertical control line", 0, PITCH),
+        _line("Vertical classical control line", 0, PITCH, CLASSICAL),
+        *(_register(wires) for wires in (2, 3, 5)),
+        _stencil("Qubit bundle slash", stencil.SLASH, 10, 20),
+        *(_text(f"State {ket(label)}", ket(label)) for label in KETS),
+        _text("Bell state |Φ⁺⟩", "|Φ<sup>+</sup>⟩"),
+        _text("State |0⟩ on n qubits", "|0⟩<sup>⊗n</sup>", 50),
+        _text("Bra ⟨ψ|", "⟨ψ|"),
+        _text("Qubit label", "q<sub>0</sub>"),
+        _symbol("Control (filled)", draw_dot, 10),
+        _symbol("Control (open)", draw_dot, 10, filled=False),
+        _symbol("NOT target (⊕)", draw_plus, 20),
+        _symbol("SWAP cross", draw_cross, 12),
+        _symbol("Measurement", draw_meter, 40),
+        _measurement_to_classical(),
+        operation_shape("Classically controlled gate", conditional),
+        _symbol("Reset to |0⟩", draw_box, 40, label=ket("0")),
+        _symbol("Delay", draw_box, 60, label="Delay", width=60, tone=Tone.GREY),
+        operation_shape("Barrier", barrier),
+        _stencil("Discard / trace out", stencil.GROUND, 20, 20),
+        _highlight(),
+    ]
