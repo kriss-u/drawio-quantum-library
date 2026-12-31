@@ -82,3 +82,10 @@ uv run ruff check
 
 The tests simulate circuit templates (Bell, GHZ, teleportation, superdense coding, Grover, QFT
 and bit-flip syndromes) and check that the plain edition contains only `#000000` and `#ffffff`.
+
+## License and citation
+
+Everything here, shapes and code, is under the [MIT license](LICENSE). You can use the shapes in
+papers, slides and commercial work, and figures you make with them need no credit line.
+
+If the library helps your work, a citation is welcome. Use **Cite this repository** on GitHub.

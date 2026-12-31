@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: If this library helps your work, please consider citing it.
+title: Quantum computing library for draw.io
+type: software
+authors:
+  - given-names: Krishna
+    family-names: Upadhyay
+version: 0.1.0
+license: MIT
+repository-code: https://github.com/kriss-u/drawio-quantum-library
+keywords:
+  - quantum computing
+  - quantum circuits
+  - draw.io
+  - diagrams
