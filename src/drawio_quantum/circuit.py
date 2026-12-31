@@ -6,7 +6,7 @@ from enum import Enum
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from drawio_quantum import stencil
-from drawio_quantum.model import ROOT, Drawing, Shape
+from drawio_quantum.model import ROOT, Drawing, Shape, web_font
 from drawio_quantum.style import (
     CENTRED,
     CLASSICAL,
@@ -160,6 +160,29 @@ def draw_meter(
     dial = {"shape": stencil.DIAL}
     drawing.vertex(0, 0, GATE, GATE, style=dial, parent=group, connectable=False)
     return group
+
+
+def draw_script_meter(
+    drawing: Drawing, x: float, y: float, *, parent: str = ROOT, id: str | None = None
+) -> str:
+    """Draw a measurement box labelled with a script M."""
+    style = {
+        **Tone.PLAIN.style,
+        **web_font("STIX Two Math"),
+        "fontSize": 22,
+        "points": ports([0.5]),
+    }
+    return drawing.vertex(
+        x - MARGIN,
+        y - MARGIN,
+        GATE,
+        GATE,
+        "ℳ",
+        style=style,
+        parent=parent,
+        id=id,
+        connectable=parent == ROOT,
+    )
 
 
 def draw_operation(

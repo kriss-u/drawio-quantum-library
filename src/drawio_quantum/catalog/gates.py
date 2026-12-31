@@ -42,7 +42,7 @@ TWO_QUBIT = [
     ("iSWAP", "iSWAP", 60, Tone.YELLOW),
     ("Square root of iSWAP", "√iSWAP", 70, Tone.YELLOW),
     ("Square root of SWAP", "√SWAP", 70, Tone.YELLOW),
-    ("fSim(θ, φ)", "fSim<br>(θ,φ)", 60, Tone.YELLOW),
+    ("fSim(θ, φ)", "fSim(θ,φ)", 90, Tone.YELLOW),
     ("Echoed cross-resonance (ECR)", "ECR", 60, Tone.YELLOW),
     ("Ising coupling Rxx(θ)", "R<sub>xx</sub>(θ)", 60, Tone.PURPLE),
     ("Ising coupling Ryy(θ)", "R<sub>yy</sub>(θ)", 60, Tone.PURPLE),

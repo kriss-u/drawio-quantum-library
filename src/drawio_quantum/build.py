@@ -1,5 +1,6 @@
 """Build the library files and the example gallery."""
 
+from itertools import product
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -11,6 +12,7 @@ from drawio_quantum.catalog.templates import circuit_templates
 from drawio_quantum.model import Drawing, Library, Shape
 from drawio_quantum.style import TEXT
 from drawio_quantum.theme import Theme
+from drawio_quantum.typesetting import Typesetting
 
 PROJECT = Path(__file__).resolve().parents[2]
 PAGE_WIDTH = 1100
@@ -28,17 +30,18 @@ def topic_libraries() -> list[Library]:
     ]
 
 
-def themed_libraries(theme: Theme) -> list[Library]:
+def themed_libraries(theme: Theme, typesetting: Typesetting = Typesetting.TEXT) -> list[Library]:
     """Return the topic libraries and the combined one in a given edition."""
+    suffix = theme.value + ("-latex" if typesetting is Typesetting.LATEX else "")
     topics = topic_libraries()
     everything = [shape for library in topics for shape in library.shapes]
     combined = Library(name="quantum-all", title="Everything", shapes=everything)
     return [
         Library(
-            name=f"{library.name}-{theme.value}",
+            name=f"{library.name}-{suffix}",
             title=library.title,
             shapes=[
-                shape.model_copy(update={"drawing": theme.apply(shape.drawing)})
+                shape.model_copy(update={"drawing": typesetting.apply(theme.apply(shape.drawing))})
                 for shape in library.shapes
             ],
         )
@@ -63,12 +66,14 @@ def gallery_page(shapes: list[Shape]) -> Drawing:
     return page
 
 
-def gallery(theme: Theme) -> str:
+def gallery(theme: Theme, typesetting: Typesetting = Typesetting.TEXT) -> str:
     """Return a draw.io file with one page per topic library."""
     file = ET.Element("mxfile")
-    for library in themed_libraries(theme)[:-1]:
+    for library in themed_libraries(theme, typesetting)[:-1]:
         diagram = ET.SubElement(file, "diagram", {"id": library.name, "name": library.title})
-        diagram.append(gallery_page(library.shapes).to_element())
+        diagram.append(
+            gallery_page(library.shapes).to_element(math=typesetting is Typesetting.LATEX)
+        )
     ET.indent(file)
     return ET.tostring(file, encoding="unicode") + "\n"
 
@@ -76,10 +81,12 @@ def gallery(theme: Theme) -> str:
 def outputs() -> dict[Path, str]:
     """Return the content of every generated file, keyed by relative path."""
     files = {}
-    for theme in Theme:
-        for library in themed_libraries(theme):
-            files[Path("libraries") / theme.value / f"{library.name}.xml"] = library.to_xml()
-        files[Path("examples") / f"gallery-{theme.value}.drawio"] = gallery(theme)
+    for theme, typesetting in product(Theme, Typesetting):
+        latex = typesetting is Typesetting.LATEX
+        edition = f"{theme.value}-latex" if latex else theme.value
+        for library in themed_libraries(theme, typesetting):
+            files[Path("libraries") / edition / f"{library.name}.xml"] = library.to_xml()
+        files[Path("examples") / f"gallery-{edition}.drawio"] = gallery(theme, typesetting)
     return files
 
 

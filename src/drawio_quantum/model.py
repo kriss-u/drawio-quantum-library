@@ -2,6 +2,7 @@
 
 import json
 from typing import Literal
+from urllib.parse import quote
 from xml.etree import ElementTree as ET
 
 from pydantic import BaseModel, ConfigDict, Field, NonNegativeFloat
@@ -11,8 +12,20 @@ ROOT = "1"
 StyleValue = str | int | float
 Point = tuple[float, float]
 
-# Written on every cell so each colour is a visible, editable property in draw.io.
-INK: dict[str, StyleValue] = {"html": 1, "strokeColor": "#000000", "fontColor": "#000000"}
+
+def web_font(family: str, variants: str = "") -> dict[str, StyleValue]:
+    """Return the style entries that load a font from Google Fonts."""
+    source = f"https://fonts.googleapis.com/css?family={family.replace(' ', '+')}{variants}"
+    return {"fontFamily": family, "fontSource": quote(source, safe="")}
+
+
+# Written on every cell so each property is visible and editable in draw.io.
+INK: dict[str, StyleValue] = {
+    "html": 1,
+    "strokeColor": "#000000",
+    "fontColor": "#000000",
+    **web_font("STIX Two Text", ":400,400i"),
+}
 
 
 def _number(value: float) -> str:
@@ -189,9 +202,9 @@ class Drawing(BaseModel):
                 )
             )
 
-    def to_element(self) -> ET.Element:
-        """Return the ``mxGraphModel`` element."""
-        model = ET.Element("mxGraphModel")
+    def to_element(self, *, math: bool = False) -> ET.Element:
+        """Return the ``mxGraphModel`` element, optionally with MathJax switched on."""
+        model = ET.Element("mxGraphModel", {"math": "1"} if math else {})
         root = ET.SubElement(model, "root")
         ET.SubElement(root, "mxCell", {"id": "0"})
         ET.SubElement(root, "mxCell", {"id": ROOT, "parent": "0"})

@@ -1,5 +1,7 @@
 """Wires, state labels, measurement and other circuit building blocks."""
 
+from collections.abc import Callable
+
 from drawio_quantum import stencil
 from drawio_quantum.circuit import (
     Operation,
@@ -9,6 +11,7 @@ from drawio_quantum.circuit import (
     draw_dot,
     draw_meter,
     draw_plus,
+    draw_script_meter,
     operation_shape,
 )
 from drawio_quantum.model import Drawing, Shape, StyleValue
@@ -17,7 +20,7 @@ from drawio_quantum.style import CLASSICAL, DASHED, PITCH, TEXT, Tone, ket, port
 KETS = ["0", "1", "+", "−", "i", "−i", "ψ", "φ"]
 
 
-def _symbol(title: str, draw: object, size: float, **options: object) -> Shape:
+def _symbol(title: str, draw: Callable[..., str], size: float, **options: object) -> Shape:
     """Wrap a centred symbol in its own entry."""
     drawing = Drawing()
     draw(drawing, size / 2, size / 2, **options)
@@ -60,14 +63,14 @@ def _register(wires: int) -> Shape:
     return Shape(title=f"Register, {wires} qubits", width=400, height=height, drawing=drawing)
 
 
-def _measurement_to_classical() -> Shape:
+def _measurement_to_classical(title: str, draw: Callable[..., str]) -> Shape:
     """Build a measurement whose outcome drops to a classical wire."""
     drawing = Drawing()
     drawing.edge((0, 20), (30, 20))
     drawing.edge((0, 80), (100, 80), style=CLASSICAL)
     drawing.edge((50, 40), (50, 76), style={"endArrow": "block", "endFill": 1, "endSize": 4})
-    draw_meter(drawing, 50, 20)
-    return Shape(title="Measurement to classical bit", width=100, height=90, drawing=drawing)
+    draw(drawing, 50, 20)
+    return Shape(title=title, width=100, height=90, drawing=drawing)
 
 
 def _highlight() -> Shape:
@@ -112,7 +115,9 @@ def circuit_elements() -> list[Shape]:
         _symbol("NOT target (⊕)", draw_plus, 20),
         _symbol("SWAP cross", draw_cross, 12),
         _symbol("Measurement", draw_meter, 40),
-        _measurement_to_classical(),
+        _symbol("Measurement, script M (ℳ)", draw_script_meter, 40),
+        _measurement_to_classical("Measurement to classical bit", draw_meter),
+        _measurement_to_classical("Measurement to classical bit, script M (ℳ)", draw_script_meter),
         operation_shape("Classically controlled gate", conditional),
         _symbol("Reset to |0⟩", draw_box, 40, label=ket("0")),
         _symbol("Delay", draw_box, 60, label="Delay", width=60, tone=Tone.GREY),
