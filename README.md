@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25844245.svg)](https://doi.org/10.5281/zenodo.25844245)
 
-146 editable shapes for drawing quantum circuits, states and hardware in
+147 editable shapes for drawing quantum circuits, states and hardware in
 [draw.io](https://app.diagrams.net) (diagrams.net). Every shape comes in three color editions:
 
 | Edition | Look | Try it |
@@ -46,7 +46,8 @@ To see every shape, open a gallery from [`examples/`](examples) in draw.io.
 
 ## Draw a circuit
 
-- Wires are 60 px apart and gates are 40 px high, so shapes snap to the default 10 px grid.
+- Gates are 24 px high and wires are 40 px apart. Registers and gates share the same offsets, so
+  gates dropped on a register line up with its wires on the default 10 px grid.
 - Drop a register, then place gates on top of its wires. If a wire covers a gate, select the
   wire and choose **Arrange > To Back**.
 - You can also join gates through the connection points on their left and right edges.

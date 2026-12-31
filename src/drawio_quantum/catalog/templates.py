@@ -39,7 +39,7 @@ def cp(control: int, target: int, divisor: int) -> Operation:
         controls=(control,),
         targets=(target,),
         angle=pi / divisor,
-        width=60,
+        width=44,
         tone=Tone.GREEN,
     )
 
@@ -47,7 +47,7 @@ def cp(control: int, target: int, divisor: int) -> Operation:
 def ry(q: int, index: int) -> Operation:
     """Return a parameterised Y rotation."""
     label = f"R<sub>y</sub>(θ<sub>{index}</sub>)"
-    return Operation(name="ry", label=label, targets=(q,), width=60, tone=Tone.PURPLE)
+    return Operation(name="ry", label=label, targets=(q,), width=44, tone=Tone.PURPLE)
 
 
 def swap(a: int, b: int, control: int | None = None) -> Operation:
@@ -61,7 +61,7 @@ def block(
     *targets: int,
     control: int | None = None,
     tone: Tone = Tone.PLAIN,
-    width: float = 60,
+    width: float = 40,
 ) -> Operation:
     """Return a labelled multi-qubit block."""
     controls = () if control is None else (control,)
@@ -169,9 +169,9 @@ CIRCUITS = {
         outputs={3: PSI},
         columns=[
             [h(0), h(1), h(2)],
-            [block("U", 3, control=2, width=40)],
-            [block("U<sup>2</sup>", 3, control=1, width=40)],
-            [block("U<sup>4</sup>", 3, control=0, width=40)],
+            [block("U", 3, control=2, width=24)],
+            [block("U<sup>2</sup>", 3, control=1, width=24)],
+            [block("U<sup>4</sup>", 3, control=0, width=24)],
             [block("QFT<sup>†</sup>", 0, 1, 2, tone=Tone.ORANGE)],
             [measure(0), measure(1), measure(2)],
         ],
@@ -179,7 +179,7 @@ CIRCUITS = {
     "hadamard_test": Circuit(
         title="Hadamard test",
         inputs=[ZERO, PSI],
-        columns=[[h(0)], [block("U", 1, control=0, width=40)], [h(0)], [measure(0)]],
+        columns=[[h(0)], [block("U", 1, control=0, width=24)], [h(0)], [measure(0)]],
     ),
     "swap_test": Circuit(
         title="SWAP test",

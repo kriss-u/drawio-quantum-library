@@ -10,17 +10,22 @@ from drawio_quantum.model import ROOT, Drawing, Shape, web_font
 from drawio_quantum.style import (
     CENTRED,
     CLASSICAL,
+    CROSS,
     DASHED,
+    DOT,
     GATE,
+    LABEL_SIZE,
     MARGIN,
     PITCH,
     SOLID,
+    TARGET,
     TEXT,
     Tone,
     ports,
 )
 
-LABEL_WIDTH = 50
+LABEL_WIDTH = 34
+GAP = 16
 
 
 class Symbol(Enum):
@@ -75,10 +80,10 @@ def draw_dot(
     """Draw a control dot centred on ``(x, y)``."""
     style = SOLID if filled else Tone.PLAIN.style
     return drawing.vertex(
-        x - 5,
-        y - 5,
-        10,
-        10,
+        x - DOT / 2,
+        y - DOT / 2,
+        DOT,
+        DOT,
         base="ellipse",
         style=style,
         parent=parent,
@@ -93,7 +98,14 @@ def draw_plus(
     """Draw a controlled-NOT target centred on ``(x, y)``."""
     style = {"shape": "orEllipse", "perimeter": "ellipsePerimeter", **Tone.PLAIN.style}
     return drawing.vertex(
-        x - 10, y - 10, 20, 20, style=style, parent=parent, id=id, connectable=parent == ROOT
+        x - TARGET / 2,
+        y - TARGET / 2,
+        TARGET,
+        TARGET,
+        style=style,
+        parent=parent,
+        id=id,
+        connectable=parent == ROOT,
     )
 
 
@@ -103,7 +115,14 @@ def draw_cross(
     """Draw a SWAP cross centred on ``(x, y)``."""
     style = {"shape": stencil.CROSS}
     return drawing.vertex(
-        x - 6, y - 6, 12, 12, style=style, parent=parent, id=id, connectable=parent == ROOT
+        x - CROSS / 2,
+        y - CROSS / 2,
+        CROSS,
+        CROSS,
+        style=style,
+        parent=parent,
+        id=id,
+        connectable=parent == ROOT,
     )
 
 
@@ -123,7 +142,7 @@ def draw_box(
     height = (wires - 1) * PITCH + GATE
     style = {
         "whiteSpace": "wrap",
-        "fontSize": 16 if len(label) <= 2 else 14,
+        "fontSize": LABEL_SIZE + 1 if len(label) <= 2 else LABEL_SIZE,
         "points": ports([(MARGIN + PITCH * i) / height for i in range(wires)]),
         **tone.style,
     }
@@ -169,7 +188,7 @@ def draw_script_meter(
     style = {
         **Tone.PLAIN.style,
         **web_font("STIX Two Math"),
-        "fontSize": 22,
+        "fontSize": 15,
         "points": ports([0.5]),
     }
     return drawing.vertex(
@@ -311,11 +330,11 @@ class Circuit(BaseModel):
         """Lay out the circuit as a library entry."""
         drawing = Drawing()
         centres = []
-        x = LABEL_WIDTH + (30 if self.bundles else 10)
+        x = LABEL_WIDTH + (20 if self.bundles else GAP / 2)
         for column in self.columns:
-            width = max(10 if op.symbol is Symbol.BARRIER else op.width for op in column)
+            width = max(DOT if op.symbol is Symbol.BARRIER else op.width for op in column)
             centres.append(x + width / 2)
-            x += width + 20
+            x += width + GAP
         right = x
 
         def height_of(qubit: int) -> float:
@@ -324,21 +343,21 @@ class Circuit(BaseModel):
 
         for qubit, label in enumerate(self.inputs):
             y = height_of(qubit)
-            style = {**TEXT, "align": "right", "spacingRight": 4}
-            drawing.vertex(0, y - 15, LABEL_WIDTH, 30, label, base="text", style=style)
+            style = {**TEXT, "fontSize": LABEL_SIZE, "align": "right", "spacingRight": 3}
+            drawing.vertex(0, y - MARGIN, LABEL_WIDTH, GATE, label, base="text", style=style)
             self._draw_wire(drawing, qubit, y, centres, right)
             if qubit in self.bundles:
                 slash = {"shape": stencil.SLASH}
-                drawing.vertex(LABEL_WIDTH + 10, y - 10, 10, 20, style=slash)
-                note = {**TEXT, "fontSize": 11}
-                drawing.vertex(LABEL_WIDTH + 5, y - 25, 20, 15, "n", base="text", style=note)
+                drawing.vertex(LABEL_WIDTH + 7, y - 6, 6, 12, style=slash)
+                note = {**TEXT, "fontSize": 9}
+                drawing.vertex(LABEL_WIDTH + 4, y - 18, 14, 12, "n", base="text", style=note)
         for centre, column in zip(centres, self.columns, strict=True):
             for op in column:
                 draw_operation(drawing, op, centre, height_of)
         for qubit, label in self.outputs.items():
-            style = {**TEXT, "align": "left", "spacingLeft": 4}
-            y = height_of(qubit) - 15
-            drawing.vertex(right, y, LABEL_WIDTH, 30, label, base="text", style=style)
+            style = {**TEXT, "fontSize": LABEL_SIZE, "align": "left", "spacingLeft": 3}
+            y = height_of(qubit) - MARGIN
+            drawing.vertex(right, y, LABEL_WIDTH, GATE, label, base="text", style=style)
         width = right + (LABEL_WIDTH if self.outputs else 0)
         height = (len(self.inputs) - 1) * PITCH + GATE
         return Shape(title=self.title, width=width, height=height, drawing=drawing)

@@ -7,9 +7,13 @@ from drawio_quantum.model import StyleValue
 BLACK = "#000000"
 WHITE = "#ffffff"
 
-GATE = 40
-PITCH = 60
+GATE = 24
+PITCH = 40
 MARGIN = GATE / 2
+DOT = 6
+TARGET = 12
+CROSS = 8
+LABEL_SIZE = 12
 
 
 class Tone(Enum):
