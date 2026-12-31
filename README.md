@@ -11,8 +11,6 @@
 
 Labels are set in STIX Two, the Times-like typeface used by many journals.
 
-The links work once this repository is public on GitHub.
-
 ![Circuit templates, plain edition](docs/circuits-plain.png)
 
 ![Circuit templates, color edition](docs/circuits-color.png)
