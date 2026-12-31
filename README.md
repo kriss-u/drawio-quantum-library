@@ -1,5 +1,7 @@
 # Quantum computing library for draw.io
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25844245.svg)](https://doi.org/10.5281/zenodo.25844245)
+
 146 editable shapes for drawing quantum circuits, states and hardware in
 [draw.io](https://app.diagrams.net) (diagrams.net). Every shape comes in three color editions:
 
@@ -88,4 +90,6 @@ and bit-flip syndromes) and check that the plain edition contains only `#000000`
 Everything here, shapes and code, is under the [MIT license](LICENSE). You can use the shapes in
 papers, slides and commercial work, and figures you make with them need no credit line.
 
-If the library helps your work, a citation is welcome. Use **Cite this repository** on GitHub.
+If the library helps your work, a citation is welcome. Use **Cite this repository** on GitHub, or
+cite the DOI [10.5281/zenodo.25844245](https://doi.org/10.5281/zenodo.25844245), which always leads to the
+latest version.

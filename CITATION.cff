@@ -8,6 +8,7 @@ authors:
     orcid: https://orcid.org/0009-0002-6854-3186
 version: 0.1.0
 date-released: "2026-12-31"
+doi: 10.5281/zenodo.25844245
 license: MIT
 repository-code: https://github.com/kriss-u/drawio-quantum-library
 keywords:
